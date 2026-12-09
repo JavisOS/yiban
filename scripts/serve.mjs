@@ -23,7 +23,7 @@ function requestBody(incoming) {
     cancel() {
       return chunks.return();
     }
-  });
+  }, { highWaterMark: 0 });
 }
 
 const server = createServer(async (incoming, outgoing) => {
