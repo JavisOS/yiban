@@ -6,7 +6,21 @@
 - 支持 Markdown 排版和代码块。按 Enter 翻译，按 Shift + Enter 换行。已经写好的英文可以直接存档。
 - 可用桌面版 Chrome 的内置翻译，也可以使用自己的 API。支持 OpenAI、Anthropic、DeepSeek、Gemini 及兼容 OpenAI 或 Anthropic 的中转服务。
 
-## 本地运行
+## macOS 独立应用
+
+Claude译伴使用 SwiftUI、WebKit 和 Apple 翻译，支持中英互译、英文直存、Markdown 导出、五种外观、字号调整和可收起的侧栏。运行需要 Apple 芯片和 macOS 15 或更高版本。首次使用系统翻译时，按提示下载中英文语言包。
+
+在装有 Xcode 命令行工具（macOS 15 或更新的 SDK）和 Node.js 22+ 的 Mac 上，从仓库根目录运行以下命令构建本机安装包。
+
+```sh
+bash macos/build.sh
+```
+
+打开 `dist/macos/Claude译伴.dmg`，将应用拖进「应用程序」。安装包采用本机临时签名。应用运行时使用系统组件，界面字体优先使用本机 Claude 桌面版提供的字体，缺少时使用系统字体。
+
+桌面版将聊天记录和偏好设置保存在本机，聊天文件位于 `~/Library/Application Support/Yiban Desktop/Chats.json`。网页版记录和桌面版记录分别保存。选择记住 API 密钥时，应用使用 macOS 钥匙串。API 翻译会把当条原文发送给配置的服务商。
+
+## 本地运行网页版
 
 需要 Node.js 22 或更新版本。
 
