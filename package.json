@@ -1,0 +1,12 @@
+{
+  "name": "yiban",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prestart": "npm run build",
+    "start": "node scripts/serve.mjs"
+  }
+}

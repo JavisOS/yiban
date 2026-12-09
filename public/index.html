@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="在与 Claude 等 AI 对话时中英互译，按主题保留双语记录。">
+  <meta name="yiban-credential-account" content="">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/markdown-it-15.0.3.min.js" defer></script>
+  <script src="markdown.js" defer></script>
+  <script src="translation.js" defer></script>
+  <script src="credential-storage.js" defer></script>
+  <script src="settings.js" defer></script>
+  <script src="app.js" defer></script>
+  <title>译伴 · AI 对话翻译</title>
+</head>
+<body>
+  <div class="app-shell" data-sidebar-open="false">
+    <aside class="sidebar" id="sidebar" aria-label="会话管理">
+      <div class="brand">
+        <span class="brand-mark" data-icon="brand" aria-hidden="true"></span>
+        <div class="brand-text"><strong>译伴</strong><span>YIBAN</span></div>
+      </div>
+      <button class="new-chat" id="new-chat" type="button"><span data-icon="plus"></span>新建对话</button>
+      <div class="search-box">
+        <span data-icon="search"></span>
+        <input id="search" type="search" placeholder="搜索对话" aria-label="搜索对话">
+      </div>
+      <div class="sidebar-label">对话记录</div>
+      <div class="category-filters" id="filters" role="group" aria-label="按分类筛选对话"></div>
+      <nav class="conversation-list" id="conversations" aria-label="对话列表"></nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-action" id="translation-settings" type="button"><span data-icon="settings"></span>翻译设置<span class="sidebar-chevron" data-icon="chevron-right"></span></button>
+        <button class="sidebar-action" id="engine-help" type="button"><span data-icon="help"></span>翻译与使用帮助<span class="sidebar-chevron" data-icon="chevron-right"></span></button>
+        <div class="local-state"><span data-icon="shield"></span><span id="storage-state">对话保存在此浏览器</span></div>
+      </div>
+    </aside>
+    <button class="sidebar-scrim" id="sidebar-scrim" type="button" aria-label="关闭会话侧栏" hidden></button>
+    <main class="workspace">
+      <header class="workspace-header">
+        <button type="button" class="icon-button mobile-menu" id="mobile-menu" aria-label="打开会话侧栏" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button>
+        <div class="workspace-heading">
+          <div class="workspace-kicker"><span data-icon="layers"></span>双语工作台</div>
+          <div class="workspace-title-row">
+            <h1 id="conversation-heading">新对话</h1>
+            <button class="category-badge" id="conversation-category" type="button" title="更改分类" aria-label="更改分类，当前为未分类">
+              <span id="conversation-category-name">未分类</span><span data-icon="chevron"></span>
+            </button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button header-action" id="edit-chat" type="button" title="重命名对话" aria-label="重命名对话"><span data-icon="edit"></span><span class="header-action-label">重命名</span></button>
+          <button class="icon-button header-action" id="delete-chat" type="button" title="删除对话" aria-label="删除对话"><span data-icon="trash"></span><span class="header-action-label">删除</span></button>
+          <button class="icon-button" id="export-chat" type="button" title="导出对话" aria-label="导出对话"><span data-icon="download"></span></button>
+        </div>
+      </header>
+      <section class="timeline" id="timeline" aria-label="当前对话记录">
+        <div class="timeline-inner" id="timeline-content"></div>
+      </section>
+      <div class="composer-dock">
+        <form class="composer" id="composer">
+          <div class="composer-header">
+            <div class="direction-switch" role="group" aria-label="消息类型">
+              <button class="direction-tab" type="button" data-direction="en-zh" aria-pressed="true">
+                <span data-icon="sparkle"></span><span class="direction-copy"><strong id="ai-direction-label">Claude 来信</strong><small>英译中</small></span>
+              </button>
+              <button class="direction-tab" type="button" data-direction="zh-en" aria-pressed="false">
+                <span data-icon="user"></span><span class="direction-copy"><strong>我的回复</strong><small>中译英</small></span>
+              </button>
+              <button class="direction-tab" type="button" data-direction="en-only" aria-pressed="false" aria-label="我的英文回复，直接记录">
+                <span data-icon="note"></span><span class="direction-copy"><strong>英文直存</strong></span>
+              </button>
+            </div>
+            <button class="engine-state" id="engine-state" type="button" data-engine="checking" title="切换翻译方式"><span class="engine-dot" aria-hidden="true"></span><span id="engine-label">检测翻译引擎</span><span data-icon="chevron"></span></button>
+          </div>
+          <div class="composer-body">
+            <div class="composer-input-heading">
+              <label class="input-label" for="source-text" id="input-label">英文原文</label>
+              <button class="editor-size-toggle" id="editor-size-toggle" type="button" aria-controls="source-text" aria-expanded="false">
+                <span id="editor-size-icon" data-icon="expand"></span><span id="editor-size-label">展开编辑</span>
+              </button>
+            </div>
+            <div class="text-input">
+              <textarea id="source-text" rows="3" spellcheck="false" aria-describedby="composer-shortcuts" placeholder="粘贴 Claude 的英文回复…"></textarea>
+            </div>
+          </div>
+          <div class="inline-status" id="inline-status" role="status" hidden></div>
+          <div class="composer-footer">
+            <span class="composer-hint" id="composer-shortcuts">
+              <span><kbd>Enter</kbd> <span id="shortcut-label">翻译</span></span>
+              <span><kbd>Shift + Enter</kbd> 换行</span>
+            </span>
+            <button class="secondary-button" id="cancel-translation" type="button" hidden>取消</button>
+            <button class="primary-button" id="translate-button" type="submit" disabled><span id="submit-icon" data-icon="translate"></span><span id="translate-label">翻译成中文</span></button>
+          </div>
+        </form>
+        <div class="dock-note" id="dock-note">译文和原文会一起保存 · 点「复制译文」即可粘贴回 AI</div>
+      </div>
+    </main>
+  </div>
+
+  <template id="empty-template">
+    <div class="empty-state">
+      <div class="empty-art" aria-hidden="true"></div>
+      <div class="empty-kicker">ENGLISH <span>·</span> 中文</div>
+      <h2>边聊，边翻译</h2>
+      <p>粘贴 AI 的英文回复，读中文。用中文写下你的回应，复制英文发回去。</p>
+      <button class="sample-button" type="button"><span data-icon="layers"></span>查看双语示例</button>
+    </div>
+  </template>
+
+  <dialog class="dialog" id="conversation-dialog" aria-labelledby="dialog-heading">
+    <form id="conversation-form">
+      <div class="dialog-header"><h2 id="dialog-heading">新建对话</h2><button class="icon-button" type="button" data-close="conversation-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
+      <div class="dialog-body">
+        <label class="field">对话名称<input class="dialog-input" id="title-field" type="text" maxlength="80" placeholder="例如：优化写作提示词" autocomplete="off"></label>
+        <div class="category-field-group">
+          <label class="field">分类<input class="dialog-input" id="category-field" type="text" maxlength="24" placeholder="点选下方分类，或输入新的分类名" autocomplete="off" aria-describedby="category-help"></label>
+          <div class="category-suggestions" id="category-suggestions" role="group" aria-label="可选分类"></div>
+          <p class="settings-note" id="category-help">保存后，可以在左侧按分类查看对话。</p>
+        </div>
+        <label class="field">AI 名称<input class="dialog-input" id="ai-field" type="text" maxlength="24" value="Claude" autocomplete="off"></label>
+      </div>
+      <div class="dialog-footer">
+        <button class="secondary-button" type="button" data-close="conversation-dialog">取消</button>
+        <button class="primary-button" id="save-chat" type="submit">创建对话</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="delete-dialog" aria-labelledby="delete-heading">
+    <div class="dialog-header"><h2 id="delete-heading">删除对话</h2><button class="icon-button" type="button" data-close="delete-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <div class="dialog-body"><p id="delete-detail"></p></div>
+    <div class="dialog-footer">
+      <button class="secondary-button" type="button" data-close="delete-dialog" autofocus>取消</button>
+      <button class="danger-button" id="confirm-delete" type="button">删除</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="help-dialog" aria-labelledby="help-heading">
+    <div class="dialog-header"><h2 id="help-heading">翻译与使用帮助</h2><button class="icon-button" type="button" data-close="help-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <div class="dialog-body help-body">
+      <ol>
+        <li>用「AI 来信」把英文译成中文，用「我的回复」把中文译成英文。原文和译文会一起保存。</li>
+        <li>已经用英文写好的回复，选择「英文直存」保存原文。</li>
+        <li>点击对话标题旁的分类标签来设置分类，再用左侧的分类按钮筛选对话。</li>
+      </ol>
+      <div class="help-engine">
+        <h3>浏览器内置翻译</h3>
+        <p>请用桌面版 Chrome 打开。首次翻译需联网下载语言包，下载后可在本机翻译。若在应用内预览时引擎不可用，请将页面链接复制到 Chrome。</p>
+      </div>
+      <p>在「翻译设置」可切换到 API，使用你自己的服务商或中转商。</p>
+      <p>记录存在当前浏览器。需要留档时，用对话右上角的下载按钮导出 Markdown。</p>
+    </div>
+    <div class="dialog-footer">
+      <button class="secondary-button" id="copy-page" type="button" hidden>复制页面链接</button>
+      <button class="primary-button" type="button" data-close="help-dialog">知道了</button>
+    </div>
+  </dialog>
+  <dialog class="dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-heading">
+    <form id="settings-form">
+      <div class="dialog-header"><h2 id="settings-heading">翻译设置</h2><button class="icon-button" type="button" data-close="settings-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
+      <div class="dialog-body">
+        <fieldset class="engine-options">
+          <legend class="visually-hidden">翻译方式</legend>
+          <label class="engine-option">
+            <input type="radio" name="engine-mode" value="local" checked>
+            <span><strong>本机翻译</strong><small>在桌面 Chrome 上离线处理</small></span>
+          </label>
+          <label class="engine-option">
+            <input type="radio" name="engine-mode" value="api">
+            <span><strong>API 翻译</strong><small>使用自己的服务商或中转</small></span>
+          </label>
+        </fieldset>
+        <fieldset class="api-fields" id="api-fields" hidden disabled>
+          <legend class="visually-hidden">API 配置</legend>
+          <label class="field">接口类型
+            <select class="dialog-input" id="api-provider">
+              <option value="relay-openai">中转商 · OpenAI 兼容</option>
+              <option value="relay-anthropic">中转商 · Anthropic 兼容</option>
+              <option value="openai">OpenAI 官方</option>
+              <option value="anthropic">Anthropic 官方</option>
+              <option value="deepseek">DeepSeek 官方</option>
+              <option value="gemini">Gemini 官方</option>
+            </select>
+          </label>
+          <label class="field" id="api-url-field">中转地址
+            <input class="dialog-input" id="api-url" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false" maxlength="500">
+          </label>
+          <label class="field">模型 ID
+            <input class="dialog-input" id="api-model" type="text" autocomplete="off" spellcheck="false" maxlength="160">
+          </label>
+          <label class="field">API 密钥
+            <input class="dialog-input" id="api-key" type="password" autocomplete="off" spellcheck="false" maxlength="1024">
+          </label>
+          <div class="credential-options">
+            <label class="remember-credential"><input id="remember-api-key" type="checkbox" checked>在此浏览器记住密钥</label>
+            <button class="secondary-button" id="forget-api-key" type="button" hidden>清除密钥</button>
+          </div>
+          <p class="settings-note">保存的密钥在此浏览器中加密存放，连续 30 天没有成功调用 API 后会过期。每次翻译会发送当条原文给所选 API，费用按服务商规则计算。</p>
+        </fieldset>
+        <p class="settings-result" id="settings-result" role="status" hidden></p>
+      </div>
+      <div class="dialog-footer">
+        <button class="secondary-button test-api" id="test-api" type="button" hidden>测试翻译</button>
+        <button class="secondary-button" type="button" data-close="settings-dialog">取消</button>
+        <button class="primary-button" id="save-settings" type="submit">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript>请开启 JavaScript 以使用译伴。</noscript>
+</body>
+</html>
