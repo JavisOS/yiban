@@ -167,6 +167,13 @@ kbd { font-family: var(--font); border: 0; padding: 0; box-shadow: none; backgro
 :root[data-theme="dark"] .dialog::backdrop { background: rgb(0 0 0 / 45%); }
 .dialog-header, .dialog-footer { background: var(--surface); border-color: var(--line); }
 .dialog-header h2 { font-weight: 600; }
+#help-dialog { width: min(580px, calc(100% - 32px)); }
+#help-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+#help-dialog .dialog-header, #help-dialog .dialog-footer { flex: none; }
+#help-dialog .help-body { min-height: 0; overflow: auto; gap: 18px; padding: 18px 22px; }
+#help-dialog h3 { margin: 0 0 5px; font-size: 1rem; font-weight: 650; }
+#help-dialog p + p { margin-top: 8px; }
+#help-dialog code { overflow-wrap: anywhere; }
 .dialog-input, .field input, .field select, .secondary-button, .sample-button { background-color: var(--surface); color: var(--text); border-color: var(--line-strong); }
 .model-id-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .model-id-row button { white-space: nowrap; }

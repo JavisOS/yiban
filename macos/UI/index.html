@@ -158,19 +158,32 @@
   </dialog>
 
   <dialog class="dialog" id="help-dialog" aria-labelledby="help-heading">
-    <div class="dialog-header"><h2 id="help-heading">翻译与使用帮助</h2><button class="icon-button" type="button" data-close="help-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <div class="dialog-header"><h2 id="help-heading">Claude译伴使用帮助</h2><button class="icon-button" type="button" data-close="help-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
     <div class="dialog-body help-body">
-      <ol>
-        <li>用「AI 来信」把英文译成中文，用「我的回复」把中文译成英文。原文和译文会一起保存。</li>
-        <li>已经用英文写好的回复，选择「英文直存」保存原文。</li>
-        <li>点击对话标题旁的分类标签来设置分类，再点左侧的「最近对话」按分类筛选。</li>
-      </ol>
-      <div class="help-engine">
-        <h3>Apple 翻译</h3>
-        <p>首次使用时，请按系统提示下载中文和英文语言包。安装后可离线翻译。</p>
-      </div>
-      <p>在「翻译设置」可切换到 API，使用你自己的服务商或中转商。</p>
-      <p>记录存在这台 Mac。需要留档时，用对话右上角的下载按钮导出 Markdown。</p>
+      <section>
+        <h3>翻译一条消息</h3>
+        <p>收到英文回复时，选「AI 来信」译成中文。用中文写回复时，选「我的回复」译成英文，再点「复制译文」粘贴回 AI。已经用英文写好了，就选「英文直存」保存原文。</p>
+        <p>按 <strong>Enter</strong> 翻译或保存，按 <strong>Shift + Enter</strong> 换行。中文输入法正在选字时，Enter 先确认候选词。</p>
+      </section>
+      <section>
+        <h3>选择翻译方式</h3>
+        <p>点「翻译设置」切换引擎。「本机翻译」使用 Apple 翻译，按系统提示下载中英文语言包后可离线使用。</p>
+        <p>用「API 翻译」时，先选接口类型并填密钥。使用中转商还需填它提供的 HTTPS 地址。配置齐全后，App 会尝试读取模型列表，也可点「获取模型」重试。选中模型后点「测试翻译」，确认能用再保存。服务商没有提供列表时，可以手填模型 ID。</p>
+        <p>API 翻译会把当条原文发给所选服务商。勾选「在这台 Mac 上记住密钥」后，App 会将密钥存进 macOS 钥匙串。连续 30 天没有成功调用 API，保存的密钥会过期。</p>
+      </section>
+      <section>
+        <h3>整理和备份对话</h3>
+        <p>点左侧「新建对话」，可填写名称、分类和 AI 名称。点标题旁的分类标签可改分类，再从「最近对话」筛选。对话右上角可以重命名、删除或导出当前对话为 Markdown。</p>
+        <p>原文和译文会一起保存在这台 Mac。要备份全部对话，可以退出 App 后复制 <code>~/Library/Application Support/Yiban Desktop/Chats.json</code>。网页版的记录保存在浏览器里。</p>
+      </section>
+      <section>
+        <h3>调整阅读界面</h3>
+        <p>用菜单栏「外观」切换配色、调整字体大小或隐藏侧栏。需要更多阅读空间时，也可以点窗口左上方的侧栏按钮。</p>
+      </section>
+      <section>
+        <h3>检查更新</h3>
+        <p>在 Mac 屏幕顶部点「Claude译伴」，再选「检查更新…」。发现新版后，按提示安装并重启 App，再打开「关于 Claude译伴」核对版本。同一菜单里可以开关「自动检查更新」。</p>
+      </section>
     </div>
     <div class="dialog-footer">
       <button class="secondary-button" id="copy-page" type="button" hidden>复制页面链接</button>
