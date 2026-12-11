@@ -16,9 +16,23 @@ Claude译伴使用 SwiftUI、WebKit 和 Apple 翻译，支持中英互译、英�
 bash macos/build.sh
 ```
 
-打开 `dist/macos/Claude译伴.dmg`，将应用拖进「应用程序」。安装包采用本机临时签名。应用运行时使用系统组件，界面字体优先使用本机 Claude 桌面版提供的字体，缺少时使用系统字体。
+打开 `dist/macos/ClaudeYiban-2.5-macOS-arm64.dmg`，将应用拖进「应用程序」。安装包采用临时签名。界面字体优先使用本机 Claude 桌面版提供的字体，缺少时使用系统字体。
+
+从 2.5 起，应用默认在后台检查更新。也可以在「Claude译伴」菜单手动检查或调整自动检查。找到新版本后，可在应用里安装。2.4 用户需先用 2.5 的 DMG 替换一次应用。
+
+选择「API 翻译」并填写服务商、密钥和必要的中转地址后，可以读取该接口提供的模型列表并选择模型。也可直接输入服务商提供的模型 ID。
 
 桌面版将聊天记录和偏好设置保存在本机，聊天文件位于 `~/Library/Application Support/Yiban Desktop/Chats.json`。网页版记录和桌面版记录分别保存。选择记住 API 密钥时，应用使用 macOS 钥匙串。API 翻译会把当条原文发送给配置的服务商。
+
+### 发布应用内更新
+
+构建时递增 `CFBundleVersion`。使用 Sparkle 2.10.1 工具和发布机钥匙串中的 `local.javisos.yiban.desktop.updates` 签名密钥生成更新清单。
+
+```sh
+bash macos/prepare-update.sh ./Sparkle-2.10.1 dist/macos/ClaudeYiban-2.5-macOS-arm64.zip ./update-assets
+```
+
+将 DMG、ZIP 和签名后的 `appcast.xml` 附加到对应版本的 GitHub Release。应用通过仓库最新 Release 读取更新清单。
 
 ## 本地运行网页版
 

@@ -6,7 +6,7 @@ const root = new URL("../", import.meta.url);
 const read = (file) => readFile(new URL(file, root), "utf8");
 await mkdir(target, { recursive: true });
 
-for (const name of ["app.js", "index.html", "settings.js", "Desktop.js", "Sidebar.js", "Theme.js"]) {
+for (const name of ["app.js", "index.html", "settings.js", "Desktop.js", "Models.js", "Sidebar.js", "Theme.js"]) {
   await copyFile(new URL("macos/UI/" + name, root), join(target, name));
 }
 await cp(new URL("public/vendor/", root), join(target, "vendor"), { recursive: true });

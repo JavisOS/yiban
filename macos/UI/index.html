@@ -14,6 +14,7 @@
   <script src="Desktop.js" defer></script>
   <script src="Theme.js" defer></script>
   <script src="Providers.js" defer></script>
+  <script src="Models.js" defer></script>
   <script src="settings.js" defer></script>
   <script src="Sidebar.js" defer></script>
   <script src="app.js" defer></script>
@@ -206,9 +207,17 @@
           <label class="field" id="api-url-field">中转地址
             <input class="dialog-input" id="api-url" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false" maxlength="500">
           </label>
-          <label class="field">模型 ID
-            <input class="dialog-input" id="api-model" type="text" autocomplete="off" spellcheck="false" maxlength="160">
-          </label>
+          <div class="field">
+            <label for="api-model">模型 ID</label>
+            <div class="model-id-row">
+              <input class="dialog-input" id="api-model" type="text" autocomplete="off" spellcheck="false" maxlength="160">
+              <button class="secondary-button" id="get-models" type="button" aria-controls="api-models">获取模型</button>
+            </div>
+            <select class="dialog-input" id="api-models" aria-label="可用模型" hidden disabled>
+              <option value="">选择模型</option>
+            </select>
+            <p class="settings-note model-status" id="model-status" role="status" hidden></p>
+          </div>
           <label class="field">API 密钥
             <input class="dialog-input" id="api-key" type="password" autocomplete="off" spellcheck="false" maxlength="1024">
           </label>

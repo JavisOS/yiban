@@ -17,6 +17,7 @@ struct Job: Identifiable {
 @main
 struct TranslatorApp: App {
     @StateObject var bridge = Desktop()
+    @StateObject private var updates = DesktopUpdates()
     var body: some Scene {
         Window("Claude译伴", id: "main") {
             WebPanel(bridge: bridge)
@@ -55,6 +56,13 @@ struct TranslatorApp: App {
         .defaultSize(width: 1140, height: 780)
         .windowResizability(.contentMinSize)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("检查更新…", action: updates.check)
+                    .disabled(!updates.canCheck)
+                Toggle("自动检查更新", isOn: Binding(
+                    get: { updates.automaticallyChecks }, set: updates.setAutomaticChecks
+                ))
+            }
             CommandGroup(replacing: .newItem) {
                 Button("新建对话") { bridge.click("new-chat") }.keyboardShortcut("n")
                 Button("导出对话…") { bridge.click("export-chat") }.keyboardShortcut("e", modifiers:[.command,.shift])

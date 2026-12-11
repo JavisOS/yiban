@@ -168,6 +168,10 @@ kbd { font-family: var(--font); border: 0; padding: 0; box-shadow: none; backgro
 .dialog-header, .dialog-footer { background: var(--surface); border-color: var(--line); }
 .dialog-header h2 { font-weight: 600; }
 .dialog-input, .field input, .field select, .secondary-button, .sample-button { background-color: var(--surface); color: var(--text); border-color: var(--line-strong); }
+.model-id-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.model-id-row button { white-space: nowrap; }
+.model-status { font-weight: 450; }
+.model-status[data-kind="error"] { color: var(--danger); }
 .engine-option:has(:checked) { background: var(--hover); border-color: var(--line-strong); }
 .engine-option input, .remember-credential input { accent-color: var(--accent); }
 .engine-option strong { font-weight: 560; }
